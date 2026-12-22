@@ -89,3 +89,32 @@ class Network:
                 delta = (delta @ self.weights[i].T) * A_prev * (1 - A_prev)
 
         return dW, db
+
+    def save(self, path):
+
+        parameters = {
+            "layers": np.array(self.layers)
+        }
+
+        for i in range(len(self.weights)):
+
+            parameters[f"W{i}"] = self.weights[i]
+            parameters[f"b{i}"] = self.biases[i]
+
+        np.savez(path, **parameters)
+
+    @classmethod
+    def load(cls, path):
+
+        with np.load(path, allow_pickle=False) as data:
+
+            layers = data["layers"].tolist()
+
+            net = cls(layers)
+
+            for i in range(len(net.weights)):
+
+                net.weights[i] = data[f"W{i}"]
+                net.biases[i] = data[f"b{i}"]
+
+        return net
